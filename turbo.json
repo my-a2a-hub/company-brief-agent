@@ -1,0 +1,48 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "globalDependencies": ["tsconfig.root.json"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/shared/package.json", "$TURBO_ROOT$/packages/shared/src/**"],
+      "outputs": ["dist/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": [
+        "A2A_PORT",
+        "SUPABASE_URL",
+        "SUPABASE_ANON_KEY",
+        "OPENAI_API_KEY",
+        "OPENAI_MODEL",
+        "NODE_USE_ENV_PROXY",
+        "HTTP_PROXY",
+        "HTTPS_PROXY",
+        "NO_PROXY",
+        "VERCEL",
+        "VERCEL_URL"
+      ]
+    },
+    "start": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": [
+        "A2A_PORT",
+        "SUPABASE_URL",
+        "SUPABASE_ANON_KEY",
+        "OPENAI_API_KEY",
+        "OPENAI_MODEL",
+        "NODE_USE_ENV_PROXY",
+        "HTTP_PROXY",
+        "HTTPS_PROXY",
+        "NO_PROXY",
+        "VERCEL",
+        "VERCEL_URL"
+      ]
+    },
+    "type-check": {
+      "cache": false
+    }
+  }
+}

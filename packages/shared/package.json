@@ -1,0 +1,22 @@
+{
+  "name": "@workspace/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "type-check": "tsc --noEmit"
+  },
+  "exports": {
+    "./a2a": "./src/a2a.ts",
+    "./ai": "./src/ai.ts",
+    "./utils": "./src/utils.ts"
+  },
+  "dependencies": {
+    "@a2a-js/sdk": "1.3.0",
+    "@ai-sdk/openai": "4.0.108",
+    "ai": "7.0.159"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

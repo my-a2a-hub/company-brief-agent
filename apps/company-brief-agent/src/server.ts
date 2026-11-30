@@ -40,7 +40,7 @@ const card: AgentCard = {
     { url: `${origin}/a2a`, protocolBinding: 'JSONRPC', protocolVersion: A2A_PROTOCOL_VERSION, tenant: '' },
   ],
   provider: undefined,
-  capabilities: { streaming: false, extensions: [] },
+  capabilities: { streaming: true, extensions: [] },
   securitySchemes: {},
   securityRequirements: [],
   defaultInputModes: ['text/plain'],

@@ -21,6 +21,8 @@
         "HTTPS_PROXY",
         "NO_PROXY",
         "VERCEL",
+        "VERCEL_ENV",
+        "VERCEL_PROJECT_PRODUCTION_URL",
         "VERCEL_URL"
       ]
     },
@@ -38,6 +40,8 @@
         "HTTPS_PROXY",
         "NO_PROXY",
         "VERCEL",
+        "VERCEL_ENV",
+        "VERCEL_PROJECT_PRODUCTION_URL",
         "VERCEL_URL"
       ]
     },

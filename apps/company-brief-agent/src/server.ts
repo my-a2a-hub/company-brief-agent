@@ -24,7 +24,9 @@ if (!Number.isInteger(port) || port < 1 || port > 65_535) {
   throw new Error('A2A_PORT must be between 1 and 65535.')
 }
 const localOrigin = `http://${host}:${port}`
-const origin = process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : localOrigin
+const deploymentHost =
+  (process.env.VERCEL_ENV === 'production' && process.env.VERCEL_PROJECT_PRODUCTION_URL) || process.env.VERCEL_URL
+const origin = deploymentHost ? `https://${deploymentHost}` : localOrigin
 const taskStore = new InMemoryTaskStore()
 const choicesByTask = new Map<string, CompanyChoice>()
 type CompanyChoice = { prompt: string; symbols: string[] }

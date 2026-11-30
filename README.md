@@ -64,7 +64,9 @@ Run `pnpm lint` for ESLint and Biome checks, `pnpm format` to apply formatting, 
 
 Import this repository into Vercel and set **Root Directory** to `apps/company-brief-agent`. Use Node.js 24.x and enable **Include source files outside of the Root Directory** so Vercel can access the workspace lockfile and shared package.
 
-The app's `vercel.json` selects Express, installs the pinned pnpm workspace with its lockfile, and builds the Agent through Turbo. Vercel uses the built Express entry point in `dist/server.js`. Set `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `OPENAI_API_KEY` in Vercel. Set `OPENAI_MODEL` to override the default model. Enable Vercel system environment variables so the Agent Card advertises the deployment URL.
+The app's `vercel.json` selects Express, installs the pinned pnpm workspace with its lockfile, and builds the Agent through Turbo. Vercel uses the built Express entry point in `dist/server.js`. Set `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `OPENAI_API_KEY` in Vercel. Set `OPENAI_MODEL` to override the default model.
+
+Enable Vercel system environment variables for Agent Card discovery. In production, the card uses `VERCEL_PROJECT_PRODUCTION_URL` when available. Preview deployments use `VERCEL_URL`, which also serves as the fallback deployment hostname. Locally, the card uses the loopback address and `A2A_PORT`.
 
 The deployed Agent Card is served at `/.well-known/agent-card.json`, and JSON-RPC is served at `/a2a`. A separate host, such as the S&P 500 Playground, can point its `SP500_A2A_URL` at the deployment origin.
 

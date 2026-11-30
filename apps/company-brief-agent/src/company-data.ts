@@ -25,6 +25,32 @@ export async function getCompanyBySymbol(symbol: string): Promise<CompanyProfile
   return data
 }
 
+export async function getCompanyProfilesBySymbols(symbols: readonly string[]): Promise<CompanyProfile[]> {
+  if (symbols.length === 0) {
+    return []
+  }
+  if (symbols.length === 1) {
+    const company = await getCompanyBySymbol(symbols[0])
+    return company ? [company] : []
+  }
+
+  const { data, error } = await supabase
+    .from('company_info')
+    .select(companyFields)
+    .in('symbol', symbols)
+    .abortSignal(AbortSignal.timeout(queryTimeoutMs))
+
+  if (error) {
+    throw error
+  }
+
+  const profilesBySymbol = new Map<string, CompanyProfile>(data.map(company => [company.symbol, company]))
+  return symbols.flatMap(symbol => {
+    const profile = profilesBySymbol.get(symbol)
+    return profile ? [profile] : []
+  })
+}
+
 export async function getExistingCompanySymbols(symbols: Iterable<string>): Promise<string[]> {
   const candidates = [...new Set(symbols)]
   if (candidates.length === 0) {

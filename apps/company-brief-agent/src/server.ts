@@ -6,7 +6,7 @@ import { dataPart, textPart } from '@workspace/shared/a2a'
 import { createOpenAIObjectGenerator } from '@workspace/shared/ai'
 import express from 'express'
 import { buildCompanyBrief } from './company-brief.js'
-import { type CompanyProfile, getCompanyBySymbol } from './company-data.js'
+import { type CompanyProfile, getCompanyProfilesBySymbols } from './company-data.js'
 import { extractCompanySymbols } from './company-symbols.js'
 
 const generateObject = createOpenAIObjectGenerator({
@@ -27,13 +27,12 @@ const deploymentHost =
   (process.env.VERCEL_ENV === 'production' && process.env.VERCEL_PROJECT_PRODUCTION_URL) || process.env.VERCEL_URL
 const origin = deploymentHost ? `https://${deploymentHost}` : localOrigin
 const taskStore = new InMemoryTaskStore()
-const choicesByTask = new Map<string, CompanyChoice>()
-type CompanyChoice = { prompt: string; symbols: string[] }
+type BriefSection = 'financials' | 'news'
 type StepState = 'running' | 'completed' | 'waiting' | 'empty' | 'unavailable'
 
 const card: AgentCard = {
   name: 'S&P 500 Company Brief',
-  description: 'Find a company by name or ticker and get a brief with annual financials and the latest available news.',
+  description: 'Get briefs with annual financials and recent news for one or more companies by name or ticker.',
   version: '0.1.0',
   supportedInterfaces: [
     { url: `${origin}/a2a`, protocolBinding: 'JSONRPC', protocolVersion: A2A_PROTOCOL_VERSION, tenant: '' },
@@ -48,8 +47,7 @@ const card: AgentCard = {
     {
       id: 'company-info',
       name: 'Company brief',
-      description:
-        'Ask for a company brief or send a company name or ticker. Choose a ticker if multiple companies match.',
+      description: 'Ask for briefs for one or more companies by name or ticker.',
       tags: ['company', 'financials', 'news'],
       examples: ['苹果公司和微软的简报', '帮我看一下苹果公司的简报', 'XOM'],
       inputModes: [],
@@ -65,7 +63,7 @@ const executor: AgentExecutor = {
     const input = userMessage.parts.find(part => part.content?.$case === 'text')?.content
     const text = input?.$case === 'text' ? input.value.trim() : ''
     const scope = { taskId, contextId, metadata: undefined }
-    const progress: Partial<Record<'company' | 'financials' | 'news', StepState>> = {}
+    const progress: Partial<Record<'company' | BriefSection, StepState>> = {}
     eventBus.publish(
       AgentEvent.task({
         ...task,
@@ -78,7 +76,7 @@ const executor: AgentExecutor = {
       }),
     )
 
-    function publishStatus(state: TaskState, message: string, data?: Record<string, unknown>) {
+    function publishStatus(state: TaskState, message: string) {
       eventBus.publish(
         AgentEvent.statusUpdate({
           ...scope,
@@ -89,7 +87,7 @@ const executor: AgentExecutor = {
               ...scope,
               messageId: crypto.randomUUID(),
               role: Role.ROLE_AGENT,
-              parts: [textPart(message), dataPart({ ...data, progress: { ...progress } })],
+              parts: [textPart(message), dataPart({ progress: { ...progress } })],
               extensions: [],
               referenceTaskIds: [],
             },
@@ -98,18 +96,6 @@ const executor: AgentExecutor = {
       )
     }
 
-    function askForChoice(choice: CompanyChoice, prefix = '') {
-      progress.company = 'waiting'
-      const message = `${prefix}${choice.prompt}\nReply with a ticker from this list.`
-      publishStatus(TaskState.TASK_STATE_INPUT_REQUIRED, message, { options: choice.symbols })
-    }
-
-    const pending = choicesByTask.get(taskId)
-    const symbol = text.toUpperCase()
-    if (pending && !pending.symbols.includes(symbol)) {
-      askForChoice(pending, 'Please choose one of the listed companies.\n\n')
-      return
-    }
     if (!text) {
       progress.company = 'waiting'
       publishStatus(TaskState.TASK_STATE_INPUT_REQUIRED, 'Send a company name or ticker.')
@@ -117,14 +103,11 @@ const executor: AgentExecutor = {
     }
 
     progress.company = 'running'
-    publishStatus(TaskState.TASK_STATE_WORKING, 'Identifying the company.')
-    const lookup = { candidateCount: 0 }
-    let symbols: string[]
-    let company: CompanyProfile | null
+    publishStatus(TaskState.TASK_STATE_WORKING, 'Identifying companies.')
+    let companies: CompanyProfile[]
     try {
-      symbols = pending ? [symbol] : await extractCompanySymbols(text, generateObject, lookup)
-      const [matchedSymbol] = symbols
-      company = matchedSymbol && lookup.candidateCount <= 1 ? await getCompanyBySymbol(matchedSymbol) : null
+      const symbols = await extractCompanySymbols(text, generateObject)
+      companies = await getCompanyProfilesBySymbols(symbols)
     } catch (error) {
       console.error(`Company identification failed for task ${taskId}:`, error instanceof Error ? error.name : error)
       progress.company = 'unavailable'
@@ -134,15 +117,7 @@ const executor: AgentExecutor = {
       )
       return
     }
-    if (lookup.candidateCount > 1 && symbols.length > 0) {
-      const choice = { prompt: `Matched companies: ${symbols.join(', ')}.`, symbols }
-      choicesByTask.set(taskId, choice)
-      askForChoice(choice)
-      return
-    }
-
-    choicesByTask.delete(taskId)
-    if (!company) {
+    if (companies.length === 0) {
       progress.company = 'empty'
       publishStatus(
         TaskState.TASK_STATE_INPUT_REQUIRED,
@@ -154,27 +129,49 @@ const executor: AgentExecutor = {
     progress.company = 'completed'
     progress.financials = 'running'
     progress.news = 'running'
-    publishStatus(TaskState.TASK_STATE_WORKING, `Fetching annual financials and recent news for ${company.symbol}.`)
-    const brief = await buildCompanyBrief(company, (section, status) => {
-      progress[section] = status === 'available' ? 'completed' : status
-      publishStatus(TaskState.TASK_STATE_WORKING, `Preparing the company brief for ${company.symbol}.`)
-    })
-    eventBus.publish(
-      AgentEvent.artifactUpdate({
-        ...scope,
-        append: false,
-        lastChunk: true,
-        artifact: {
-          artifactId: 'company-info',
-          name: 'Company brief',
-          description: 'Company profile, annual financials and latest available news from the S&P 500 database.',
-          parts: [dataPart(brief.data), textPart(brief.text)],
-          metadata: undefined,
-          extensions: [],
-        },
-      }),
+    const multipleCompanies = companies.length > 1
+    const companyList = companies.map(company => company.symbol).join(', ')
+    publishStatus(TaskState.TASK_STATE_WORKING, `Fetching annual financials and recent news for ${companyList}.`)
+
+    const sectionResults: Record<BriefSection, StepState[]> = { financials: [], news: [] }
+    const briefs = await Promise.all(
+      companies.map(company =>
+        buildCompanyBrief(company, (section, status) => {
+          const results = sectionResults[section]
+          results.push(status === 'available' ? 'completed' : status)
+          if (results.length === companies.length) {
+            progress[section] = results.includes('completed')
+              ? 'completed'
+              : results.includes('unavailable')
+                ? 'unavailable'
+                : 'empty'
+          }
+          publishStatus(TaskState.TASK_STATE_WORKING, `Preparing the company brief for ${company.symbol}.`)
+        }),
+      ),
     )
-    publishStatus(TaskState.TASK_STATE_COMPLETED, `Company brief ready for ${company.symbol}.`)
+    for (const brief of briefs) {
+      const { symbol } = brief.data
+      eventBus.publish(
+        AgentEvent.artifactUpdate({
+          ...scope,
+          append: false,
+          lastChunk: true,
+          artifact: {
+            artifactId: multipleCompanies ? `company-info-${symbol}` : 'company-info',
+            name: multipleCompanies ? `Company brief for ${symbol}` : 'Company brief',
+            description: 'Company profile, annual financials and latest available news from the S&P 500 database.',
+            parts: [dataPart(brief.data), textPart(brief.text)],
+            metadata: undefined,
+            extensions: [],
+          },
+        }),
+      )
+    }
+    publishStatus(
+      TaskState.TASK_STATE_COMPLETED,
+      `Company ${multipleCompanies ? 'briefs' : 'brief'} ready for ${companyList}.`,
+    )
   },
   async cancelTask(taskId) {
     throw new TaskNotCancelableError(`Cancellation is not supported for task ${taskId}.`)

@@ -5,12 +5,7 @@ import { getExistingCompanySymbols } from './company-data.js'
 type GenerateObject = NonNullable<ReturnType<typeof createOpenAIObjectGenerator>>
 const symbolPattern = /^[A-Z0-9]+(?:[.-][A-Z0-9]+)*$/
 
-/** Records the candidate count before database validation when `lookup` is supplied. */
-export async function extractCompanySymbols(
-  message: string,
-  generateObject: GenerateObject,
-  lookup?: { candidateCount: number },
-): Promise<string[]> {
+export async function extractCompanySymbols(message: string, generateObject: GenerateObject): Promise<string[]> {
   const output = await generateObject({
     system: [
       'Identify the companies the user is asking about and resolve their U.S. stock tickers.',
@@ -36,8 +31,5 @@ export async function extractCompanySymbols(
     }
   }
 
-  if (lookup) {
-    lookup.candidateCount = symbols.size
-  }
   return getExistingCompanySymbols(symbols)
 }

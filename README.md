@@ -14,7 +14,7 @@ pnpm install
 
 Create a `.env` or `.env.local` in `apps/company-brief-agent` and set `SUPABASE_URL` and `SUPABASE_ANON_KEY` for the S&P 500 database. The key must have read access to `company_info`, `company_financials`, and `company_news_sentiment`. Then run `pnpm dev` from the repository root.
 
-Set `OPENAI_API_KEY` in the app's `.env` before starting the agent. The model extracts stock symbols from each request. The agent looks up those symbols in the S&P 500 database and asks you to choose a ticker when a request names several companies. The default model is `gpt-6-luna`. Set `OPENAI_MODEL` to use another compatible model. Exported environment variables take precedence over `.env.local` and `.env`.
+Set `OPENAI_API_KEY` in the app's `.env` before starting the agent. The model extracts stock symbols from each request. The agent looks up those symbols in the S&P 500 database and returns one brief per matching company in the same task, in the order requested. The default model is `gpt-6-luna`. Set `OPENAI_MODEL` to use another compatible model. Exported environment variables take precedence over `.env.local` and `.env`.
 
 If local OpenAI requests need an HTTPS proxy, start the agent with Node's proxy support enabled. Use your proxy's address for `HTTPS_PROXY`.
 
@@ -36,13 +36,13 @@ If [A2A Inspector](https://github.com/a2aproject/a2a-inspector/releases/tag/v1.0
 
 Send these examples in Inspector.
 
-| Input                               | Result                                                                                   |
-| ----------------------------------- | ---------------------------------------------------------------------------------------- |
-| `XOM`                               | Generates an Exxon Mobil brief.                                                          |
-| `苹果公司`                          | Resolves the Chinese name to `AAPL` with the configured model, then looks it up.         |
-| `帮我看一下苹果公司的简报`          | Extracts the company name with the configured model and generates an Apple brief.        |
-| `苹果公司和微软的简报`, then `MSFT` | Asks you to select a ticker, then resumes the same task and generates a Microsoft brief. |
-| `Aple`, then `AAPL`                 | Asks for a new company name or ticker, then completes the original task.                 |
+| Input                      | Result                                                                            |
+| -------------------------- | --------------------------------------------------------------------------------- |
+| `XOM`                      | Generates an Exxon Mobil brief.                                                   |
+| `苹果公司`                 | Resolves the Chinese name to `AAPL` with the configured model, then looks it up.  |
+| `帮我看一下苹果公司的简报` | Extracts the company name with the configured model and generates an Apple brief. |
+| `苹果公司和微软的简报`     | Returns separate briefs for Apple and Microsoft in the same task.                 |
+| `Aple`, then `AAPL`        | Asks for a new company name or ticker, then completes the original task.          |
 
 ### Build and start
 

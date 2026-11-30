@@ -20,9 +20,29 @@ export async function getCompanyBySymbol(symbol: string): Promise<CompanyProfile
     .maybeSingle()
 
   if (error) {
-    throw new Error('Could not load company info.', { cause: error })
+    throw error
   }
   return data
+}
+
+export async function getExistingCompanySymbols(symbols: Iterable<string>): Promise<string[]> {
+  const candidates = [...new Set(symbols)]
+  if (candidates.length === 0) {
+    return []
+  }
+
+  const { data, error } = await supabase
+    .from('company_info')
+    .select('symbol')
+    .in('symbol', candidates)
+    .abortSignal(AbortSignal.timeout(queryTimeoutMs))
+
+  if (error) {
+    throw error
+  }
+
+  const existingSymbols = new Set(data.map(company => company.symbol))
+  return candidates.filter(symbol => existingSymbols.has(symbol))
 }
 
 export async function getCompanyFinancialsBySymbol(symbol: string): Promise<Financials | null> {

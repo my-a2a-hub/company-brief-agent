@@ -7,7 +7,7 @@ import { createOpenAIObjectGenerator } from '@workspace/shared/ai'
 import express from 'express'
 import { buildCompanyBrief } from './company-brief.js'
 import { type CompanyProfile, getCompanyBySymbol } from './company-data.js'
-import { createCompanySymbolExtractor } from './company-symbols.js'
+import { extractCompanySymbols } from './company-symbols.js'
 
 const generateObject = createOpenAIObjectGenerator({
   apiKey: process.env.OPENAI_API_KEY,
@@ -16,7 +16,6 @@ const generateObject = createOpenAIObjectGenerator({
 if (!generateObject) {
   throw new Error('Set OPENAI_API_KEY before starting the agent.')
 }
-const extractCompanySymbols = createCompanySymbolExtractor(generateObject)
 
 const host = '127.0.0.1'
 const port = Number(process.env.A2A_PORT || 4100)
@@ -119,42 +118,30 @@ const executor: AgentExecutor = {
 
     progress.company = 'running'
     publishStatus(TaskState.TASK_STATE_WORKING, 'Identifying the company.')
+    const lookup = { candidateCount: 0 }
     let symbols: string[]
+    let company: CompanyProfile | null
     try {
-      symbols = pending ? [symbol] : await extractCompanySymbols(text)
+      symbols = pending ? [symbol] : await extractCompanySymbols(text, generateObject, lookup)
+      const [matchedSymbol] = symbols
+      company = matchedSymbol && lookup.candidateCount <= 1 ? await getCompanyBySymbol(matchedSymbol) : null
     } catch (error) {
-      console.error(`Company symbol extraction failed for task ${taskId}:`, error instanceof Error ? error.name : error)
+      console.error(`Company identification failed for task ${taskId}:`, error instanceof Error ? error.name : error)
       progress.company = 'unavailable'
       publishStatus(
         TaskState.TASK_STATE_INPUT_REQUIRED,
-        'Company symbol extraction is temporarily unavailable. Please try again.',
+        'Company identification is temporarily unavailable. Please send your message again to retry.',
       )
       return
     }
-
-    let matches: CompanyProfile[]
-    try {
-      const profiles = await Promise.all(symbols.map(getCompanyBySymbol))
-      matches = profiles.filter(profile => profile !== null)
-    } catch (error) {
-      console.error(`Company lookup failed for task ${taskId}:`, error)
-      progress.company = 'unavailable'
-      publishStatus(
-        TaskState.TASK_STATE_INPUT_REQUIRED,
-        `Company lookup is temporarily unavailable. Send ${pending ? 'your chosen ticker' : 'the company name or ticker'} again to retry.`,
-      )
-      return
-    }
-    if (symbols.length > 1 && matches.length > 0) {
-      const options = matches.map(company => company.symbol)
-      const choice = { prompt: `Matched companies: ${options.join(', ')}.`, symbols: options }
+    if (lookup.candidateCount > 1 && symbols.length > 0) {
+      const choice = { prompt: `Matched companies: ${symbols.join(', ')}.`, symbols }
       choicesByTask.set(taskId, choice)
       askForChoice(choice)
       return
     }
 
     choicesByTask.delete(taskId)
-    const [company] = matches
     if (!company) {
       progress.company = 'empty'
       publishStatus(

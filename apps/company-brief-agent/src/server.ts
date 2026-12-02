@@ -105,9 +105,11 @@ const executor: AgentExecutor = {
     progress.company = 'running'
     publishStatus(TaskState.TASK_STATE_WORKING, 'Identifying companies.')
     let companies: CompanyProfile[]
+    let names: string[]
     try {
-      const symbols = await extractCompanySymbols(text, generateObject)
-      companies = await getCompanyProfilesBySymbols(symbols)
+      const identified = await extractCompanySymbols(text, generateObject)
+      names = identified.names
+      companies = await getCompanyProfilesBySymbols(identified.symbols)
     } catch (error) {
       console.error(`Company identification failed for task ${taskId}:`, error instanceof Error ? error.name : error)
       progress.company = 'unavailable'
@@ -119,10 +121,11 @@ const executor: AgentExecutor = {
     }
     if (companies.length === 0) {
       progress.company = 'empty'
-      publishStatus(
-        TaskState.TASK_STATE_INPUT_REQUIRED,
-        `No companies matched "${text}". Send another company name or ticker.`,
-      )
+      const ticker = names.length === 1 && /^[A-Z][A-Z0-9.-]{0,9}$/i.test(names[0]) ? names[0] : undefined
+      const prompt = /\p{Script=Han}/u.test(text)
+        ? `${ticker ? `没查到与“${ticker}”匹配的公司` : '没查到匹配的公司'}。请回复公司名称或更正后的股票代码。`
+        : `${ticker ? `No company matched “${ticker}”` : 'No matching company found'}. Please reply with the company name or a corrected ticker.`
+      publishStatus(TaskState.TASK_STATE_INPUT_REQUIRED, prompt)
       return
     }
 

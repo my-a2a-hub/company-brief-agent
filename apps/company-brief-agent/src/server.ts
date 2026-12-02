@@ -122,10 +122,11 @@ const executor: AgentExecutor = {
     if (companies.length === 0) {
       progress.company = 'empty'
       const ticker = names.length === 1 && /^[A-Z][A-Z0-9.-]{0,9}$/i.test(names[0]) ? names[0] : undefined
-      const prompt = /\p{Script=Han}/u.test(text)
-        ? `${ticker ? `没查到与“${ticker}”匹配的公司` : '没查到匹配的公司'}。请回复公司名称或更正后的股票代码。`
-        : `${ticker ? `No company matched “${ticker}”` : 'No matching company found'}. Please reply with the company name or a corrected ticker.`
-      publishStatus(TaskState.TASK_STATE_INPUT_REQUIRED, prompt)
+      const message = ticker ? `No company matched “${ticker}”.` : 'No matching company found.'
+      publishStatus(
+        TaskState.TASK_STATE_INPUT_REQUIRED,
+        `${message} Please reply with the company name or a corrected ticker.`,
+      )
       return
     }
 

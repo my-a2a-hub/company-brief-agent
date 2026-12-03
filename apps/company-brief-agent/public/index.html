@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#071a33" />
+    <meta
+      name="description"
+      content="Browse S&amp;P 500 company profiles, annual financials, and recent news. Connect your agent through A2A to request a brief by company name or ticker."
+    />
+    <title>Company Brief | S&amp;P 500 Research</title>
+    <link rel="icon" href="/assets/company-brief-icon.png" type="image/png" sizes="64x64" />
+    <link rel="stylesheet" href="/assets/landing.css" />
+    <script defer src="/assets/landing.js"></script>
+  </head>
+  <body id="top">
+    <a class="skip" href="#samples">Skip to sample briefs</a>
+    <span id="new-tab-hint" hidden>Opens in a new tab.</span>
+    <header>
+      <div class="wrap nav">
+        <a class="brand" href="#top">
+          <img class="brand-mark" src="/assets/company-brief.svg" width="32" height="32" alt="" />
+          <span>Company Brief</span>
+        </a>
+        <nav aria-label="Main navigation">
+          <a
+            class="nav-card"
+            href="/.well-known/agent-card.json"
+            target="_blank"
+            rel="noopener"
+            aria-describedby="new-tab-hint"
+          >
+            Agent Card
+          </a>
+          <a class="connect-link" href="#connect">Connect</a>
+        </nav>
+      </div>
+    </header>
+    <main>
+      <section class="cover" aria-labelledby="cover-title">
+        <div class="wrap cover-inner">
+          <div class="cover-copy">
+            <p class="cover-kicker">Equity Research &nbsp; / &nbsp; A2A Agent</p>
+            <h1 id="cover-title">
+              <span class="index-title">S&amp;P <em>500</em></span>
+              Company Briefs
+            </h1>
+            <p class="standfirst">
+              Look up one or more companies by name or ticker. Each brief covers the business, its annual financials,
+              and recent news.
+            </p>
+            <div class="actions">
+              <a class="primary" href="#samples">Read samples</a>
+              <a class="secondary" href="#connect">Agent setup</a>
+            </div>
+          </div>
+          <div class="cover-image" role="img" aria-label="Office towers in a financial district, seen from street level"></div>
+        </div>
+      </section>
+      <section id="samples" class="wrap" aria-labelledby="title">
+        <div class="shelf">
+          <h2 id="title">Sample briefs</h2>
+          <div id="companies" aria-label="Choose a company">
+            <a id="tab-aapl" href="#brief-aapl">Apple <span>AAPL</span></a>
+            <a id="tab-msft" href="#brief-msft">Microsoft <span>MSFT</span></a>
+          </div>
+          <p>Fiscal 2025 samples</p>
+        </div>
+        <article id="brief-aapl" class="brief" aria-labelledby="name-aapl">
+          <div class="spread">
+            <div class="story">
+              <p class="ticker">NASDAQ <b>/</b> AAPL</p>
+              <h3 id="name-aapl" lang="en">Apple Inc.</h3>
+              <p class="byline"><strong>Consumer electronics</strong><span>Cupertino, California</span></p>
+              <p class="summary">Apple makes the iPhone and Mac and runs digital services including the App Store.</p>
+            </div>
+            <div class="accounts">
+              <dl class="financials">
+                <div>
+                  <dt>Annual revenue</dt>
+                  <dd>$416.16<small>B</small></dd>
+                </div>
+                <div>
+                  <dt>Net income</dt>
+                  <dd>$112.01<small>B</small></dd>
+                </div>
+                <div>
+                  <dt>Net margin</dt>
+                  <dd>26.92<small>%</small></dd>
+                </div>
+              </dl>
+              <p class="source">
+                USD billions · Year ended <time datetime="2025-09-27">Sep 27, 2025</time>
+                <a
+                  href="https://www.apple.com/newsroom/pdfs/fy2025-q4/FY25_Q4_Consolidated_Financial_Statements.pdf"
+                  target="_blank"
+                  rel="noopener"
+                  aria-describedby="new-tab-hint"
+                >
+                  Financial statements
+                </a>
+              </p>
+            </div>
+          </div>
+          <div class="newsline">
+            <h3>Related news</h3>
+            <div>
+              <p><time datetime="2025-10-30">Oct 30, 2025</time> / Apple Newsroom</p>
+              <a
+                href="https://www.apple.com/newsroom/2025/10/apple-reports-fourth-quarter-results/"
+                target="_blank"
+                rel="noopener"
+                aria-describedby="new-tab-hint"
+              >
+                Apple reports fourth-quarter results for fiscal 2025
+              </a>
+            </div>
+          </div>
+        </article>
+        <article id="brief-msft" class="brief" aria-labelledby="name-msft">
+          <div class="spread">
+            <div class="story">
+              <p class="ticker">NASDAQ <b>/</b> MSFT</p>
+              <h3 id="name-msft" lang="en">Microsoft Corp.</h3>
+              <p class="byline"><strong>Software and cloud computing</strong><span>Redmond, Washington</span></p>
+              <p class="summary">
+                Microsoft sells software and cloud services, including Windows, Microsoft 365, and Azure.
+              </p>
+            </div>
+            <div class="accounts">
+              <dl class="financials">
+                <div>
+                  <dt>Annual revenue</dt>
+                  <dd>$281.72<small>B</small></dd>
+                </div>
+                <div>
+                  <dt>Net income</dt>
+                  <dd>$101.83<small>B</small></dd>
+                </div>
+                <div>
+                  <dt>Net margin</dt>
+                  <dd>36.15<small>%</small></dd>
+                </div>
+              </dl>
+              <p class="source">
+                USD billions · Year ended <time datetime="2025-06-30">Jun 30, 2025</time>
+                <a
+                  href="https://www.microsoft.com/en-us/investor/earnings/fy-2025-q4/income-statements"
+                  target="_blank"
+                  rel="noopener"
+                  aria-describedby="new-tab-hint"
+                >
+                  Financial statements
+                </a>
+              </p>
+            </div>
+          </div>
+          <div class="newsline">
+            <h3>Related news</h3>
+            <div>
+              <p><time datetime="2025-07-30">Jul 30, 2025</time> / Microsoft Investor Relations</p>
+              <a
+                href="https://www.microsoft.com/en-us/investor/earnings/fy-2025-q4/press-release-webcast"
+                target="_blank"
+                rel="noopener"
+                aria-describedby="new-tab-hint"
+              >
+                Cloud and AI drive growth in Microsoft’s fourth quarter
+              </a>
+            </div>
+          </div>
+        </article>
+      </section>
+      <section id="connect" class="integration">
+        <div class="wrap integration-body">
+          <div>
+            <h2>Connect your agent</h2>
+            <p>
+              Use the Agent Card to connect over A2A. Send company names or tickers to receive a separate brief for each
+              match, with readable text and structured data.
+            </p>
+            <blockquote>“Give me separate briefs on Apple and Microsoft.”</blockquote>
+          </div>
+          <div class="endpoint">
+            <div class="endpoint-title">
+              <h3>Agent Card</h3>
+              <span>A2A 1.0</span>
+            </div>
+            <a
+              id="card-address"
+              href="/.well-known/agent-card.json"
+              target="_blank"
+              rel="noopener"
+              aria-describedby="new-tab-hint"
+            >
+              <code>/.well-known/agent-card.json</code>
+            </a>
+            <div class="endpoint-foot">
+              <span>JSON-RPC · Progress updates via SSE</span
+              ><button id="copy-address" type="button" hidden>Copy URL</button>
+            </div>
+            <p id="copy-status" role="status"></p>
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer class="wrap"><span>Company Brief</span><a href="#top">Back to top</a></footer>
+  </body>
+</html>

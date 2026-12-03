@@ -24,7 +24,7 @@ NODE_USE_ENV_PROXY=1 HTTPS_PROXY=http://127.0.0.1:7890 pnpm dev
 
 The same variables work with `pnpm start`. `HTTPS_PROXY` applies to eligible HTTPS requests from the process. Set `NO_PROXY` to a comma-separated list of hosts that should connect directly.
 
-The agent listens on `127.0.0.1:4100`. Set `A2A_PORT` to use a different local port, such as when running alongside the original agent.
+Open the agent’s root URL (`/`) to browse sample company briefs or copy the Agent Card address. The agent listens on `127.0.0.1:4100` by default. Set `A2A_PORT` to use a different local port, such as when running alongside the original agent.
 
 ```sh
 curl http://127.0.0.1:4100/.well-known/agent-card.json

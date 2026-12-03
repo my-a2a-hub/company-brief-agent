@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { A2A_PROTOCOL_VERSION, AGENT_CARD_PATH, type AgentCard, Role, TaskState } from '@a2a-js/sdk'
 import { TaskNotCancelableError, UnsupportedOperationError } from '@a2a-js/sdk/errors'
 import { AgentEvent, type AgentExecutor, DefaultRequestHandler, InMemoryTaskStore } from '@a2a-js/sdk/server'
@@ -215,6 +216,7 @@ const app = express()
 
 app.use(`/${AGENT_CARD_PATH}`, agentCardHandler({ agentCardProvider: requestHandler }))
 app.use('/a2a', jsonRpcHandler({ requestHandler, userBuilder: UserBuilder.noAuthentication }))
+app.use(express.static(fileURLToPath(new URL('../public/', import.meta.url))))
 
 if (!process.env.VERCEL) {
   app.listen(port, host, error => {

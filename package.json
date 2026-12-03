@@ -5,7 +5,7 @@
   "engines": {
     "node": ">=24.11 <25"
   },
-  "packageManager": "pnpm@12.23.0",
+  "packageManager": "pnpm@12.26.0",
   "scripts": {
     "prepare": "husky",
     "dev": "turbo run dev",

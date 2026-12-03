@@ -47,9 +47,9 @@ const card: AgentCard = {
     {
       id: 'company-info',
       name: 'Company brief',
-      description: 'Ask for briefs for one or more companies by name or ticker.',
+      description: 'Ask in English or Chinese for briefs on one or more companies by name or ticker.',
       tags: ['company', 'financials', 'news'],
-      examples: ['苹果公司和微软的简报', '帮我看一下苹果公司的简报', 'XOM'],
+      examples: ['Give me separate briefs on Apple and Microsoft.', 'Show me a brief on Apple.', 'XOM'],
       inputModes: [],
       outputModes: [],
       securityRequirements: [],

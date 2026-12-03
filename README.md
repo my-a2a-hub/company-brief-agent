@@ -1,6 +1,6 @@
 # company-brief-agent
 
-A standalone A2A 1.0 agent that reads S&P 500 data from Supabase to build short company briefs. It serves non-streaming JSON-RPC over HTTP. Each brief includes a company profile, annual revenue and net income, and up to three recent headlines. The A2A artifact contains both readable text and structured data.
+A standalone A2A 1.0 agent that reads S&P 500 data from Supabase to build short company briefs. It serves JSON-RPC over HTTP and supports streaming updates over SSE. Each brief includes a company profile, annual revenue and net income, and up to three recent headlines. The A2A artifact contains both readable text and structured data.
 
 The repository uses pnpm workspaces and Turborepo. The Express agent lives in `apps/company-brief-agent`. Its tsdown build bundles the utility directly from `packages/shared/src/utils.ts`.
 
@@ -34,15 +34,15 @@ curl http://127.0.0.1:4100/.well-known/agent-card.json
 
 If [A2A Inspector](https://github.com/a2aproject/a2a-inspector/releases/tag/v1.0.0-alpha.2) is on your `PATH`, `pnpm dev` starts it once on port 5174 with `--no-open`. Open the full URL printed in the terminal and leave **Stream** unchecked. Code changes restart only the agent. Use the new URL printed after restarting the whole development command.
 
-Send these examples in Inspector.
+Try these examples in Inspector. You can also ask in Chinese, including when requesting several companies in one message.
 
-| Input                      | Result                                                                            |
-| -------------------------- | --------------------------------------------------------------------------------- |
-| `XOM`                      | Generates an Exxon Mobil brief.                                                   |
-| `苹果公司`                 | Resolves the Chinese name to `AAPL` with the configured model, then looks it up.  |
-| `帮我看一下苹果公司的简报` | Extracts the company name with the configured model and generates an Apple brief. |
-| `苹果公司和微软的简报`     | Returns separate briefs for Apple and Microsoft in the same task.                 |
-| `Aple`, then `AAPL`        | Asks for a new company name or ticker, then completes the original task.          |
+| Input                                             | Result                                                                   |
+| ------------------------------------------------- | ------------------------------------------------------------------------ |
+| `XOM`                                             | Generates an Exxon Mobil brief.                                          |
+| `Apple`                                           | Resolves the company name to `AAPL` and looks it up in the database.     |
+| `Show me a brief on Apple.`                       | Extracts the company name from the request and generates an Apple brief. |
+| `Give me separate briefs on Apple and Microsoft.` | Returns separate briefs for Apple and Microsoft in the same task.        |
+| `Aple`, then `AAPL`                               | Asks for a new company name or ticker, then completes the original task. |
 
 ### Build and start
 

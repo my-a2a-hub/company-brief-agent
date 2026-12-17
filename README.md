@@ -12,11 +12,17 @@ Use Node.js 24.11 or later in the Node 24 release line and the pnpm 12 version p
 pnpm install
 ```
 
-Create a `.env` or `.env.local` in `apps/company-brief-agent` and set `SUPABASE_URL` and `SUPABASE_ANON_KEY` for the S&P 500 database. The key must have read access to `company_info`, `company_financials`, and `company_news_sentiment`. Then run `pnpm dev` from the repository root.
+On a fresh checkout, copy the environment template from the repository root.
 
-Set `OPENAI_API_KEY` in the app's `.env` before starting the agent. The model extracts stock symbols from each request. The agent looks up those symbols in the S&P 500 database and returns one brief per matching company in the same task, in the order requested. The default model is `gpt-6-luna`. Set `OPENAI_MODEL` to use another compatible model. Exported environment variables take precedence over `.env.local` and `.env`.
+```sh
+cp -n apps/company-brief-agent/.env.example apps/company-brief-agent/.env
+```
 
-If local OpenAI requests need an HTTPS proxy, start the agent with Node's proxy support enabled. Use your proxy's address for `HTTPS_PROXY`.
+Set `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `OPENAI_API_KEY` in `apps/company-brief-agent/.env`. The Supabase key must have read access to `company_info`, `company_financials`, and `company_news_sentiment` in the S&P 500 database. Exported variables take precedence over values in `.env`.
+
+The model extracts stock symbols from each request. The agent looks up those symbols in the S&P 500 database and returns one brief per matching company in the same task, in the order requested. The default model is `gpt-6-luna`. Set `OPENAI_MODEL` to use another compatible model.
+
+The template enables Node's proxy support and sets `HTTPS_PROXY` to `http://127.0.0.1:7890`. Use your proxy's address or clear `NODE_OPTIONS` and `HTTPS_PROXY` for a direct connection. Then run `pnpm dev` from the repository root. You can also set the proxy for a single run.
 
 ```sh
 NODE_USE_ENV_PROXY=1 HTTPS_PROXY=http://127.0.0.1:7890 pnpm dev
@@ -24,11 +30,24 @@ NODE_USE_ENV_PROXY=1 HTTPS_PROXY=http://127.0.0.1:7890 pnpm dev
 
 The same variables work with `pnpm start`. `HTTPS_PROXY` applies to eligible HTTPS requests from the process. Set `NO_PROXY` to a comma-separated list of hosts that should connect directly.
 
-Open the agent’s root URL (`/`) to browse sample company briefs or copy the Agent Card address. The agent listens on `127.0.0.1:4100` by default. Set `A2A_PORT` to use a different local port, such as when running alongside the original agent.
+Open the agent’s root URL (`/`) to browse sample company briefs or copy the Agent Card address. The template sets the local port to `4101`. The agent uses `4100` when `A2A_PORT` is unset.
 
 ```sh
-curl http://127.0.0.1:4100/.well-known/agent-card.json
+curl http://127.0.0.1:4101/.well-known/agent-card.json
 ```
+
+### Restore configuration on another computer
+
+Save the development values in your password manager and restore them to `apps/company-brief-agent/.env` on the new computer. Git ignores `.env`.
+
+If you already use Vercel for this project, you can set the three required values in its **Development** environment and pull them from the repository root with the [Vercel CLI](https://vercel.com/docs/cli/env#exporting-development-environment-variables).
+
+```sh
+vercel link
+vercel env pull apps/company-brief-agent/.env --environment=development
+```
+
+Select the existing project when linking. If a pulled value is a placeholder, fill it in from your password manager before running `pnpm dev`.
 
 ### Use A2A Inspector
 

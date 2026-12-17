@@ -68,6 +68,7 @@ web_modules/
 # dotenv environment variable files
 .env
 .env.*
+!/apps/company-brief-agent/.env.example
 
 # Vercel project settings
 .vercel/
